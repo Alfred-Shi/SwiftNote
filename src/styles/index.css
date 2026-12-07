@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 全局视口与默认字体控制，禁止非编辑区选中文本以贴近原生桌面体验 */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+}
+
+/* CodeMirror 6 编辑器容器样式 */
+.cm-editor {
+  height: 100%;
+  outline: none !important;
+  user-select: text;
+}
+
+.cm-scroller {
+  overflow: auto;
+}
+
+/* 左侧行号旁红点标记槽：严格复用原有 46px 留白区域，不扩大左侧边栏宽度 */
+.cm-editor .cm-gutters .cm-gutter.cm-lineNumbers .cm-gutterElement {
+  padding: 0 2px 0 4px;
+  min-width: 18px;
+}
+
+.cm-editor .cm-gutters .cm-gutter.cm-red-dot-gutter {
+  flex: 1 0 12px;
+  min-width: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cm-editor .cm-gutters .cm-gutter.cm-red-dot-gutter .cm-gutterElement {
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.cm-red-dot-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 1.6em;
+}
+
+.cm-red-dot-slot::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  opacity: 0;
+  background-color: rgba(239, 68, 68, 0.35);
+  transition: opacity 0.12s ease;
+}
+
+.cm-red-dot-slot:hover::after {
+  opacity: 1;
+}
+
+.cm-red-dot-slot.cm-red-dot-active::after {
+  width: 8px;
+  height: 8px;
+  opacity: 1;
+  background-color: #ef4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25);
+}
+
+/* 精简滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}

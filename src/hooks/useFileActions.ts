@@ -1,5 +1,8 @@
 import { getActiveEditorView } from "../editor/editorInstance";
-import { detectLanguageByFileName } from "../editor/languages";
+import {
+  detectLanguageByFileName,
+  getLanguageMeta,
+} from "../editor/languages";
 import { serializeRichMarks } from "../editor/richMarks";
 import { normalizeFilePath, useEditorStore } from "../store/useEditorStore";
 import {
@@ -86,6 +89,37 @@ export async function openFilesFromDialog(): Promise<void> {
   }
 }
 
+/** 根据标签当前选定语言推导另存为对话框的默认文件路径与扩展名 */
+function resolveDefaultSaveTarget(
+  filePath: string | null,
+  title: string,
+  language: ReturnType<typeof getLanguageMeta>["id"],
+): string {
+  const meta = getLanguageMeta(language);
+  const defaultExt = meta.extensions[0] ?? "txt";
+
+  if (!filePath) {
+    return `${title}.${defaultExt}`;
+  }
+
+  // 若已有路径的扩展名已匹配当前选定语言，则保留原后缀（如 .pyw / .tsx）
+  const lastSlash = Math.max(filePath.lastIndexOf("/"), filePath.lastIndexOf("\\"));
+  const fileName = lastSlash >= 0 ? filePath.slice(lastSlash + 1) : filePath;
+  const dotIndex = fileName.lastIndexOf(".");
+  if (dotIndex >= 0 && dotIndex < fileName.length - 1) {
+    const currentExt = fileName.slice(dotIndex + 1).toLowerCase();
+    if (meta.extensions.includes(currentExt)) {
+      return filePath;
+    }
+    if (dotIndex > 0) {
+      const dir = lastSlash >= 0 ? filePath.slice(0, lastSlash + 1) : "";
+      return `${dir}${fileName.slice(0, dotIndex)}.${defaultExt}`;
+    }
+  }
+
+  return `${filePath}.${defaultExt}`;
+}
+
 /** 将指定标签另存为新的本地文件 */
 export async function saveTabAs(tabId: string): Promise<boolean> {
   const tab = useEditorStore.getState().tabs.find((t) => t.id === tabId);
@@ -94,8 +128,12 @@ export async function saveTabAs(tabId: string): Promise<boolean> {
   }
 
   try {
-    const defaultTarget = tab.filePath ?? tab.title;
-    const selectedPath = await pickSaveFilePath(defaultTarget);
+    const defaultTarget = resolveDefaultSaveTarget(
+      tab.filePath,
+      tab.title,
+      tab.language,
+    );
+    const selectedPath = await pickSaveFilePath(defaultTarget, tab.language);
     if (!selectedPath) {
       return false;
     }

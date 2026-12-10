@@ -1,13 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open, save, type DialogFilter } from "@tauri-apps/plugin-dialog";
-import { LANGUAGE_LIST } from "../editor/languages";
+import { getLanguageMeta, LANGUAGE_LIST } from "../editor/languages";
 import type {
   EditorSettings,
   FileReadPayload,
   FileWriteResult,
   LineEnding,
   SerializedRichMark,
+  SupportedLanguage,
 } from "../types";
 
 const LOCAL_SETTINGS_KEY = "swiftnote_settings";
@@ -89,9 +90,31 @@ export async function pickOpenFilePaths(): Promise<string[]> {
   return Array.isArray(selected) ? selected : [selected];
 }
 
+/** 根据当前语言生成保存对话框过滤器列表（将当前语言置顶作为默认保存类型） */
+function buildSaveDialogFilters(
+  language?: SupportedLanguage,
+): DialogFilter[] {
+  if (!language || language === "plaintext") {
+    return SAVE_FILE_DIALOG_FILTERS;
+  }
+
+  const meta = getLanguageMeta(language);
+  const preferredFilter: DialogFilter = {
+    name: meta.label,
+    extensions: [...meta.extensions],
+  };
+
+  return [
+    preferredFilter,
+    ...INDIVIDUAL_LANGUAGE_FILTERS.filter((item) => item.name !== meta.label),
+    ALL_FILES_FILTER,
+  ];
+}
+
 /** 调用原生系统保存文件对话框 */
 export async function pickSaveFilePath(
   defaultPath?: string,
+  language?: SupportedLanguage,
 ): Promise<string | null> {
   if (!isTauriRuntime()) {
     throw new Error("请在 Tauri 桌面环境中保存本地文件");
@@ -99,7 +122,7 @@ export async function pickSaveFilePath(
   return save({
     title: "另存为",
     defaultPath,
-    filters: SAVE_FILE_DIALOG_FILTERS,
+    filters: buildSaveDialogFilters(language),
   });
 }
 

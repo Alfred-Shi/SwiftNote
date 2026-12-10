@@ -50,19 +50,19 @@ export const LANGUAGE_LIST: readonly LanguageMeta[] = [
     id: "java",
     label: "Java",
     extensions: ["java", "gradle"],
-    formattable: false,
+    formattable: true,
   },
   {
     id: "python",
     label: "Python",
     extensions: ["py", "pyw", "pyi"],
-    formattable: false,
+    formattable: true,
   },
   {
     id: "sql",
     label: "SQL",
     extensions: ["sql", "ddl", "dml"],
-    formattable: false,
+    formattable: true,
   },
   {
     id: "yaml",
@@ -91,7 +91,7 @@ export const LANGUAGE_LIST: readonly LanguageMeta[] = [
       "vcxproj",
       "wxs",
     ],
-    formattable: false,
+    formattable: true,
   },
   {
     id: "css",
@@ -109,13 +109,13 @@ export const LANGUAGE_LIST: readonly LanguageMeta[] = [
     id: "cpp",
     label: "C / C++",
     extensions: ["c", "h", "cpp", "hpp", "cc", "cxx", "hxx"],
-    formattable: false,
+    formattable: true,
   },
   {
     id: "csharp",
     label: "C#",
     extensions: ["cs"],
-    formattable: false,
+    formattable: true,
   },
   {
     id: "kotlin",
@@ -127,7 +127,7 @@ export const LANGUAGE_LIST: readonly LanguageMeta[] = [
     id: "go",
     label: "Go",
     extensions: ["go"],
-    formattable: false,
+    formattable: true,
   },
   {
     id: "rust",

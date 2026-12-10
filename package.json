@@ -34,10 +34,15 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2",
+    "@wasm-fmt/clang-format": "^23.1.6",
+    "@wasm-fmt/gofmt": "^0.7.3",
+    "@wasm-fmt/ruff_fmt": "^0.15.20",
     "lucide-react": "^0.475.0",
     "prettier": "^3.10.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "sql-formatter": "^15.10.0",
+    "xml-formatter": "^3.7.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
